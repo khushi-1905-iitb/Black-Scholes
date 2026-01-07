@@ -1,0 +1,73 @@
+Mentorship Project: Cracking the Volatility Smile
+Exploring the Constant Elasticity of Variance (CEV) Model
+The Mission
+In our previous chats, we used the Black-Scholes model, which assumes volatility (σ) is a
+constant number. But in the real world, volatility changes when the stock price moves. Usually,
+when the market crashes, volatility spikes.
+Your goal in this project is to implement theCEV Model. You’ll simulate it, price options
+with it, and prove why it’s better than Black-Scholes for capturing the ”Volatility Skew” we see
+in the market.
+The Rules of the Game
+To make sure we can compare our results later, please use these settings:
+•Reproducibility:Start your notebook withnp.random.seed(42).
+•Setup:Usen paths = 50,000andn steps = 252(daily steps for a year).
+•Environment:Keep arequirements.txtof the libraries you use.
+Part 1: Building the Simulator
+The stock price in our ”CEV world” follows this formula:
+dSt=rS tdt+σSγ
+tdWt
+Theγ(gamma) is the magic parameter. Ifγ <1, volatility goes up when the stock goes down.
+Your Task:
+1.Code the Simulator:Use the Euler-Maruyama method:
+St+∆t=St+rS t∆t+σSγ
+t√
+∆t Z
+Pro-tip: Since stock prices can’t be negative, usenp.maximum(S, 1e-8)after every step.
+2.Generate Paths:Start withS 0= 100,r= 0.02,σ= 0.2, andT= 1.
+3.Visualize:Simulate paths forγ= 0.5,γ= 1.0, andγ= 1.5. Plot 10 sample paths for
+each. How does the ”vibe” of the paths change asγincreases?
+Part 2: Pricing the Option
+Now, let’s see how much a Call Option (StrikeK= 100) should cost in this world.
+Your Task:
+1.Monte Carlo:For eachγ, calculate the average discounted payoff:
+Price =e−rT×Average(max(S T−K,0))
+2.Stats Check:For each price, report theStandard Errorand the95% Confidence
+Interval.
+3.Sanity Check:Whenγ= 1, your price should be very close to the Black-Scholes formula.
+If it isn’t, there’s a bug in your simulator!
+1Part 3: Finding the ”Smile”
+This is where it gets interesting. We want to see theImplied Volatility.
+Your Task:
+1.Root Finding:For the prices you found, work backwards to find the Black-Scholes
+volatility that would produce that same price. (Usescipy.optimize.brentq).
+2.The Smile Plot:Fixγ= 0.5. Calculate the Call prices for strikesK= [80,90,100,110,120].
+Find the Implied Vol for each and plotStrike vs. Implied Vol.
+3.The ”Aha!” Moment:Does your plot look like a ”Smile” (U-shape) or a ”Skew” (tilted
+line)? Why doesγ <1 make low-strike options have higher implied volatility?
+Starter Code
+Use this to get moving. You just need to fill in the logic!
+import numpy as np
+from scipy . stats import norm
+from scipy . optimize import brentq
+# The standard BS Formula for comparison
+def bs_call (S, K, r, sigma , T):
+d1 = (np. log(S/K) + (r + 0.5* sigma **2) *T) / ( sigma *np. sqrt (T))
+d2 = d1 - sigma *np. sqrt (T)
+return S * norm . cdf(d1) - K * np. exp(-r*T) * norm . cdf(d2)
+# TODO : Implement the simulator
+def simulate_cev (S0 , r, sigma , gamma , T, n_paths , n_steps ):
+# Your code here ...
+pass
+# TODO : Implement the root finder for Implied Vol
+def get_implied_vol ( target_price , S, K, r, T):
+# Hint : f = lambda vol: bs_call (...) - target_price
+# return brentq (f, 0.01 , 2.0)
+pass
+What to hand in
+•A **Jupyter Notebook** that runs from top to bottom without errors.
+•A **Short Summary** (can be in Markdown cells in the notebook) showing:
+1. Your path plots.
+2. A table with your prices and confidence intervals.
+3. Your final ”Smile” plot.
+4. Your explanation of whyγmatters for traders.
+2
